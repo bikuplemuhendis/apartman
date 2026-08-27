@@ -12,13 +12,16 @@ export default async function Page() {
   const site = await loadSite(user);
   if (!site) redirect("/giris");
 
-  const [units, charges, openWork, parcels, visitors, overdue] = await Promise.all([
+  const [units, charges, openWork, openWorkCount, parcels, visitors, overdue] = await Promise.all([
     db.unit.count({ where: { siteId: site.id } }),
     db.charge.findMany({ where: { siteId: site.id } }),
     db.workOrder.findMany({
       where: { siteId: site.id, status: { notIn: ["done", "cancelled"] } },
       orderBy: { createdAt: "desc" },
       take: 6,
+    }),
+    db.workOrder.count({
+      where: { siteId: site.id, status: { notIn: ["done", "cancelled"] } },
     }),
     db.parcel.count({ where: { siteId: site.id, status: { in: ["at_gate", "notified"] } } }),
     db.visitor.count({ where: { siteId: site.id, status: { in: ["expected", "inside"] } } }),
@@ -50,7 +53,7 @@ export default async function Page() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Tahsilat oranı" value={`%${rate}`} hint={`${money(collected)} / ${money(billed)}`} tone={rate >= 75 ? "good" : "warn"} />
         <Stat label="Gecikmiş bakiye" value={money(overdueAmt)} tone={overdueAmt > 0 ? "bad" : "good"} hint="KMK 20 tazminatı dahil" />
-        <Stat label="Açık iş" value={String(openWork.length)} hint="Atanmamışlar dahil" />
+        <Stat label="Açık iş" value={String(openWorkCount)} hint="Atanmamışlar dahil" />
         <Stat label="Doluluk" value={`${occupied}/${units}`} hint={`${parcels} kargo · ${visitors} ziyaretçi`} />
       </div>
 

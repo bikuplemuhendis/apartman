@@ -1,15 +1,20 @@
 import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { money } from "@/lib/format";
-import { Card, Stat } from "@/components/ui";
-import Link from "next/link";
+import { Card, Stat, Button } from "@/components/ui";
+import { selectSiteAction } from "@/lib/actions";
 
 export default async function Page() {
   const user = await requireRole(["corporate", "manager"]);
   const sites = await db.site.findMany({
     where: user.organizationId ? { organizationId: user.organizationId } : undefined,
     include: {
-      _count: { select: { units: true, workOrders: true } },
+      _count: {
+        select: {
+          units: true,
+          workOrders: { where: { status: { notIn: ["done", "cancelled"] } } },
+        },
+      },
       charges: true,
     },
     orderBy: { name: "asc" },
@@ -36,9 +41,12 @@ export default async function Page() {
                 <Stat label="Açık iş" value={String(site._count.workOrders)} />
               </div>
               <p className="mt-2 text-xs text-ink-soft">Toplanan {money(collected)}</p>
-              <Link href="/yonetim" className="mt-3 inline-block text-sm font-semibold text-clay">
-                Site paneline git
-              </Link>
+              <form action={selectSiteAction} className="mt-3">
+                <input type="hidden" name="siteId" value={site.id} />
+                <Button type="submit" variant="ghost" className="px-0 text-clay">
+                  Site paneline git
+                </Button>
+              </form>
             </Card>
           );
         })}

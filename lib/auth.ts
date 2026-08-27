@@ -102,6 +102,16 @@ export async function loginWithPassword(
 }
 
 export async function currentSiteId(user: SessionUser) {
+  if (user.role === "corporate" || !user.siteId) {
+    const store = await cookies();
+    const pinned = store.get("avlu_site")?.value;
+    if (pinned && user.organizationId) {
+      const allowed = await db.site.findFirst({
+        where: { id: pinned, organizationId: user.organizationId },
+      });
+      if (allowed) return allowed.id;
+    }
+  }
   if (user.siteId) return user.siteId;
   const site = await db.site.findFirst({
     where: user.organizationId ? { organizationId: user.organizationId } : undefined,

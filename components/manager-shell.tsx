@@ -8,16 +8,21 @@ import { Logo } from "./logo";
 import { managerNav } from "@/lib/nav";
 import { cn } from "@/lib/format";
 import { logoutAction } from "@/lib/actions";
+import { SiteSwitch } from "./site-switch";
 
 export function ManagerShell({
   children,
   userName,
   siteName,
+  siteId,
+  sites,
   roleLabel,
 }: {
   children: React.ReactNode;
   userName: string;
   siteName: string;
+  siteId: string;
+  sites: { id: string; name: string }[];
   roleLabel: string;
 }) {
   const pathname = usePathname();
@@ -62,6 +67,7 @@ export function ManagerShell({
         <div className="border-b border-white/10 px-4 py-4">
           <Logo inverted />
           <p className="mt-3 truncate text-xs text-paper/60">{siteName}</p>
+          <SiteSwitch currentId={siteId} sites={sites} />
         </div>
         <div className="flex-1 overflow-y-auto px-2 py-4">{nav}</div>
         <div className="border-t border-white/10 p-4 text-xs">
@@ -91,7 +97,9 @@ export function ManagerShell({
                   <X />
                 </button>
               </div>
-              {nav}
+              <p className="mb-2 truncate text-xs text-paper/60">{siteName}</p>
+              <SiteSwitch currentId={siteId} sites={sites} />
+              <div className="mt-4">{nav}</div>
             </div>
           </div>
         ) : null}

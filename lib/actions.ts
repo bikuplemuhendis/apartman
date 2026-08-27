@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "./db";
@@ -16,8 +17,28 @@ export async function loginAction(_prev: { error?: string } | null, formData: Fo
   redirect(next || home);
 }
 
+export async function selectSiteAction(formData: FormData) {
+  const user = await requireUser();
+  const siteId = String(formData.get("siteId") ?? "");
+  if (!siteId || !user.organizationId) return;
+  const allowed = await db.site.findFirst({
+    where: { id: siteId, organizationId: user.organizationId },
+  });
+  if (!allowed) return;
+  const store = await cookies();
+  store.set("avlu_site", siteId, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+  redirect("/yonetim");
+}
+
 export async function logoutAction() {
   await clearSession();
+  const store = await cookies();
+  store.delete("avlu_site");
   redirect("/giris");
 }
 

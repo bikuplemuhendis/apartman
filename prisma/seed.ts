@@ -228,6 +228,37 @@ async function main() {
     }
   }
 
+  const adaUnits = await db.unit.findMany({ where: { siteId: site2.id } });
+  for (const unit of adaUnits) {
+    const unpaid = unit.number === "108";
+    const charge = await db.charge.create({
+      data: {
+        siteId: site2.id,
+        unitId: unit.id,
+        period: "2026-08",
+        title: "Ağustos 2026 aidatı",
+        category: "aidat",
+        amountKurus: K(4800),
+        paidKurus: unpaid ? 0 : K(4800),
+        dueDate: new Date("2026-08-10"),
+        status: unpaid ? "open" : "paid",
+      },
+    });
+    if (!unpaid) {
+      await db.payment.create({
+        data: {
+          siteId: site2.id,
+          chargeId: charge.id,
+          amountKurus: K(4800),
+          method: "eft",
+          channel: "İş Bankası",
+          reference: `ADA-2026-08-${unit.number}`,
+          paidAt: new Date("2026-08-07T11:00:00"),
+        },
+      });
+    }
+  }
+
   const elifUnit = unitRows.find((u) => u.label === "B-102");
   const canUnit = unitRows.find((u) => u.label === "A-202");
   const elifOcc = elifUnit
