@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f3eee4;
+  --paper-2: #e8e0d1;
+  --paper-3: #ddd3c2;
+  --ink: #1b1712;
+  --ink-soft: #5c5348;
+  --olive: #2b3624;
+  --olive-2: #3c4b32;
+  --olive-3: #516344;
+  --sage: #8b987c;
+  --clay: #c05621;
+  --clay-2: #9a4318;
+  --gold: #c4a36a;
+  --moss: #2f6b4f;
+  --rose: #9b3b32;
+  --line: rgba(27, 23, 18, 0.12);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-paper-3: var(--paper-3);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-olive: var(--olive);
+  --color-olive-2: var(--olive-2);
+  --color-olive-3: var(--olive-3);
+  --color-sage: var(--sage);
+  --color-clay: var(--clay);
+  --color-clay-2: var(--clay-2);
+  --color-gold: var(--gold);
+  --color-moss: var(--moss);
+  --color-rose: var(--rose);
+  --color-line: var(--line);
+  --font-sans: var(--font-figtree);
+  --font-display: var(--font-fraunces);
+}
+
+* {
+  border-color: var(--line);
+}
+
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+.font-display {
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+.court-grid {
+  background-image:
+    linear-gradient(to right, rgba(43, 54, 36, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(43, 54, 36, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.court-vignette {
+  background:
+    radial-gradient(1200px 500px at 80% -10%, rgba(192, 86, 33, 0.14), transparent 55%),
+    radial-gradient(900px 420px at 0% 100%, rgba(43, 54, 36, 0.16), transparent 50%),
+    var(--paper);
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+::selection {
+  background: rgba(192, 86, 33, 0.22);
+}
